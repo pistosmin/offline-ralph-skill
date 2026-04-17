@@ -34,6 +34,8 @@ START_EPOCH=$(date +%s)
 ITER=0
 LAST_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "none")
 NO_PROGRESS=0
+CONSEC_ERR=0
+CONSEC_ERR_N="${RALPH_CONSEC_ERR_N:-3}"
 echo "ralph: starting (max_iter=$MAX_ITER max_wall=${MAX_WALL_MIN}min)" | tee -a "$LOG_FILE"
 
 while :; do
@@ -50,7 +52,22 @@ while :; do
 
   echo "--- iteration $ITER ---" | tee -a "$LOG_FILE"
   # shellcheck disable=SC2086
-  $CHILD_CMD -- "$(cat "$PROMPT_FILE")" 2>&1 | tee -a "$LOG_FILE"
+  if $CHILD_CMD -- "$(cat "$PROMPT_FILE")" 2>&1 | tee -a "$LOG_FILE"; then
+    CHILD_RC=${PIPESTATUS[0]}
+  else
+    CHILD_RC=${PIPESTATUS[0]}
+  fi
+
+  if [[ $CHILD_RC -ne 0 ]]; then
+    CONSEC_ERR=$((CONSEC_ERR + 1))
+    echo "ralph: child exited $CHILD_RC ($CONSEC_ERR / $CONSEC_ERR_N consecutive errors)" | tee -a "$LOG_FILE"
+    if [[ $CONSEC_ERR -ge $CONSEC_ERR_N ]]; then
+      echo "ralph: STOP consecutive_errors ($CONSEC_ERR_N in a row)" | tee -a "$LOG_FILE"
+      exit 2
+    fi
+  else
+    CONSEC_ERR=0
+  fi
 
   if [[ -f "$DONE_FILE" ]]; then
     if [[ -n "$VERIFY_CMD" ]]; then
