@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Ralph orchestrator — A-mode bash fallback.
+# Also used as the canonical testable implementation of the algorithm
+# described by SKILL.md for the Claude-orchestrated D-mode.
+#
+# Config can be overridden by ralph.config.json or CLI flags.
+
+set -u
+
+# --- defaults ---
+MAX_ITER="${RALPH_MAX_ITER:-50}"
+MAX_WALL_MIN="${RALPH_MAX_WALL_MIN:-120}"
+NO_PROGRESS_N="${RALPH_NO_PROGRESS_N:-3}"
+LOG_FILE="${RALPH_LOG_FILE:-ralph.log}"
+DONE_FILE="${RALPH_DONE_FILE:-DONE.md}"
+CHILD_CMD="${RALPH_CHILD_CMD:-claude -p --dangerously-skip-permissions}"
+VERIFY_CMD="${RALPH_VERIFY_CMD:-}"
+PROMPT_FILE="${RALPH_PROMPT_FILE:-PROMPT.md}"
+
+# --- preflight ---
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "ralph: refuse to run — not a git repository" >&2
+  exit 1
+fi
+
+if [[ ! -f "$PROMPT_FILE" ]]; then
+  echo "ralph: refuse to run — $PROMPT_FILE missing" >&2
+  exit 1
+fi
+
+# --- loop (placeholder; real logic added in subsequent tasks) ---
+echo "ralph: starting (max_iter=$MAX_ITER max_wall=${MAX_WALL_MIN}min)" | tee -a "$LOG_FILE"
