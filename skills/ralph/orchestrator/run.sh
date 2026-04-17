@@ -31,6 +31,8 @@ fi
 # --- loop ---
 START_EPOCH=$(date +%s)
 ITER=0
+LAST_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "none")
+NO_PROGRESS=0
 echo "ralph: starting (max_iter=$MAX_ITER max_wall=${MAX_WALL_MIN}min)" | tee -a "$LOG_FILE"
 
 while :; do
@@ -58,5 +60,18 @@ while :; do
       echo "ralph: STOP DONE.md detected" | tee -a "$LOG_FILE"
       exit 0
     fi
+  fi
+
+  CUR_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "none")
+  if [[ "$CUR_HEAD" == "$LAST_HEAD" ]]; then
+    NO_PROGRESS=$((NO_PROGRESS + 1))
+    echo "ralph: no git change this iteration ($NO_PROGRESS / $NO_PROGRESS_N)" | tee -a "$LOG_FILE"
+    if [[ $NO_PROGRESS -ge $NO_PROGRESS_N ]]; then
+      echo "ralph: STOP no_progress ($NO_PROGRESS_N consecutive iterations without git change)" | tee -a "$LOG_FILE"
+      exit 0
+    fi
+  else
+    NO_PROGRESS=0
+    LAST_HEAD="$CUR_HEAD"
   fi
 done
