@@ -72,11 +72,13 @@ while :; do
   if [[ -f "$DONE_FILE" ]]; then
     if [[ -n "$VERIFY_CMD" ]]; then
       echo "ralph: DONE.md detected, running verify: $VERIFY_CMD" | tee -a "$LOG_FILE"
-      if bash -c "$VERIFY_CMD" 2>&1 | tee -a "$LOG_FILE"; then
+      bash -c "$VERIFY_CMD" 2>&1 | tee -a "$LOG_FILE"
+      VERIFY_RC=${PIPESTATUS[0]}
+      if [[ $VERIFY_RC -eq 0 ]]; then
         echo "ralph: STOP DONE.md detected + verify passed" | tee -a "$LOG_FILE"
         exit 0
       else
-        echo "ralph: verify FAILED, deleting DONE.md and continuing" | tee -a "$LOG_FILE"
+        echo "ralph: verify FAILED (rc=$VERIFY_RC), deleting DONE.md and continuing" | tee -a "$LOG_FILE"
         rm -f "$DONE_FILE"
       fi
     else
