@@ -28,5 +28,19 @@ if [[ ! -f "$PROMPT_FILE" ]]; then
   exit 1
 fi
 
-# --- loop (placeholder; real logic added in subsequent tasks) ---
+# --- loop ---
+START_EPOCH=$(date +%s)
+ITER=0
 echo "ralph: starting (max_iter=$MAX_ITER max_wall=${MAX_WALL_MIN}min)" | tee -a "$LOG_FILE"
+
+while :; do
+  ITER=$((ITER + 1))
+  if [[ $ITER -gt $MAX_ITER ]]; then
+    echo "ralph: STOP max_iter reached ($MAX_ITER)" | tee -a "$LOG_FILE"
+    exit 0
+  fi
+
+  echo "--- iteration $ITER ---" | tee -a "$LOG_FILE"
+  # shellcheck disable=SC2086
+  $CHILD_CMD -- "$(cat "$PROMPT_FILE")" 2>&1 | tee -a "$LOG_FILE"
+done
