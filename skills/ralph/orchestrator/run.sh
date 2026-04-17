@@ -43,4 +43,20 @@ while :; do
   echo "--- iteration $ITER ---" | tee -a "$LOG_FILE"
   # shellcheck disable=SC2086
   $CHILD_CMD -- "$(cat "$PROMPT_FILE")" 2>&1 | tee -a "$LOG_FILE"
+
+  if [[ -f "$DONE_FILE" ]]; then
+    if [[ -n "$VERIFY_CMD" ]]; then
+      echo "ralph: DONE.md detected, running verify: $VERIFY_CMD" | tee -a "$LOG_FILE"
+      if bash -c "$VERIFY_CMD" 2>&1 | tee -a "$LOG_FILE"; then
+        echo "ralph: STOP DONE.md detected + verify passed" | tee -a "$LOG_FILE"
+        exit 0
+      else
+        echo "ralph: verify FAILED, deleting DONE.md and continuing" | tee -a "$LOG_FILE"
+        rm -f "$DONE_FILE"
+      fi
+    else
+      echo "ralph: STOP DONE.md detected" | tee -a "$LOG_FILE"
+      exit 0
+    fi
+  fi
 done
