@@ -7,6 +7,44 @@
 
 set -u
 
+usage() {
+  cat <<EOF
+Usage: run.sh [--config FILE] [--help]
+Env var overrides:
+  RALPH_MAX_ITER, RALPH_MAX_WALL_MIN, RALPH_MAX_WALL_SEC, RALPH_NO_PROGRESS_N,
+  RALPH_CONSEC_ERR_N, RALPH_LOG_FILE, RALPH_DONE_FILE, RALPH_CHILD_CMD,
+  RALPH_VERIFY_CMD, RALPH_PROMPT_FILE
+EOF
+}
+
+CONFIG_FILE=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --help) usage; exit 0 ;;
+    --config) CONFIG_FILE="$2"; shift 2 ;;
+    *) echo "unknown arg: $1" >&2; usage; exit 2 ;;
+  esac
+done
+
+if [[ -z "$CONFIG_FILE" && -f "ralph.config.json" ]]; then
+  CONFIG_FILE="ralph.config.json"
+fi
+
+if [[ -n "$CONFIG_FILE" ]]; then
+  # Flat JSON {"key": value} → export RALPH_KEY=value for each
+  if command -v python3 >/dev/null; then
+    eval "$(python3 -c "
+import json, sys, os
+c = json.load(open('$CONFIG_FILE'))
+for k, v in c.items():
+    print(f'export RALPH_{k.upper()}={json.dumps(str(v))}')
+")"
+  else
+    echo "ralph: python3 required to parse $CONFIG_FILE" >&2
+    exit 1
+  fi
+fi
+
 # --- defaults ---
 MAX_ITER="${RALPH_MAX_ITER:-50}"
 MAX_WALL_MIN="${RALPH_MAX_WALL_MIN:-120}"
