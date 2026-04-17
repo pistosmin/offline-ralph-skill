@@ -107,13 +107,15 @@ Config file: `ralph.config.json` at repo root (auto-created on first run with de
 
 | Key | Default | Purpose |
 |---|---|---|
-| `max_iterations` | 50 | Hard cap |
-| `max_wall_minutes` | 120 | Time cap |
+| `max_iter` | 50 | Hard cap on iterations |
+| `max_wall_min` | 120 | Wall-clock minutes cap |
 | `no_progress_n` | 3 | N consecutive unchanged git HEADs → stop |
+| `consec_err_n` | 3 | N consecutive child non-zero exits → stop |
 | `log_file` | `ralph.log` | Append-only iteration log |
 | `done_file` | `DONE.md` | Child creates this to signal success |
 | `child_cmd` | `claude -p --dangerously-skip-permissions` | Override to use permission allowlist instead |
-| `require_git` | `true` | Refuse to start outside a git repo |
+| `verify_cmd` | (empty) | Optional shell command to confirm `done_file` is legitimate |
+| `prompt_file` | `PROMPT.md` | The persistent instruction file read each iteration |
 
 All overridable; SKILL.md explains each.
 
