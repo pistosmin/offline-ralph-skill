@@ -16,6 +16,7 @@ DONE_FILE="${RALPH_DONE_FILE:-DONE.md}"
 CHILD_CMD="${RALPH_CHILD_CMD:-claude -p --dangerously-skip-permissions}"
 VERIFY_CMD="${RALPH_VERIFY_CMD:-}"
 PROMPT_FILE="${RALPH_PROMPT_FILE:-PROMPT.md}"
+MAX_WALL_SEC="${RALPH_MAX_WALL_SEC:-$((MAX_WALL_MIN * 60))}"
 
 # --- preflight ---
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -37,6 +38,11 @@ echo "ralph: starting (max_iter=$MAX_ITER max_wall=${MAX_WALL_MIN}min)" | tee -a
 
 while :; do
   ITER=$((ITER + 1))
+  ELAPSED=$(( $(date +%s) - START_EPOCH ))
+  if [[ $ELAPSED -ge $MAX_WALL_SEC ]]; then
+    echo "ralph: STOP max_wall reached (${ELAPSED}s >= ${MAX_WALL_SEC}s)" | tee -a "$LOG_FILE"
+    exit 0
+  fi
   if [[ $ITER -gt $MAX_ITER ]]; then
     echo "ralph: STOP max_iter reached ($MAX_ITER)" | tee -a "$LOG_FILE"
     exit 0
